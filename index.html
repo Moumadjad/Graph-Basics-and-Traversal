@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+    <script>
+        class Graph {
+            constructor() {
+                this.adjacencyList = new Map();
+            }
+
+            // Add a vertex if it doesn't exist
+            addVertex(v) {
+                if (!this.adjacencyList.has(v)) {
+                    this.adjacencyList.set(v, []);
+                }
+            }
+
+            // Add an edge (directed or undirected)
+            addEdge(u, v, directed = false) {
+                this.addVertex(u);
+                this.addVertex(v);
+                if (!this.adjacencyList.get(u).includes(v)) this.adjacencyList.get(u).push(v);
+                if (!directed && !this.adjacencyList.get(v).includes(u)) this.adjacencyList.get(v).push(u);
+            }
+
+            // Remove an edge
+            removeEdge(u, v, directed = false) {
+                if (this.adjacencyList.has(u))
+                    this.adjacencyList.set(u, this.adjacencyList.get(u).filter(n => n !== v));
+                if (!directed && this.adjacencyList.has(v))
+                    this.adjacencyList.set(v, this.adjacencyList.get(v).filter(n => n !== u));
+            }
+
+            // Check if an edge exists
+            hasEdge(u, v) {
+                return this.adjacencyList.has(u) && this.adjacencyList.get(u).includes(v);
+            }
+
+            // Get neighbors of a vertex
+            getNeighbors(v) {
+                return this.adjacencyList.get(v) || [];
+            }
+
+            // Depth-First Search (recursive)
+            dfs(start) {
+                if (!this.adjacencyList.has(start)) return [];
+                const visited = new Set();
+                const order = [];
+
+                const dfsHelper = (v) => {
+                    visited.add(v);
+                    order.push(v);
+                    for (const neighbor of this.adjacencyList.get(v) || []) {
+                        if (!visited.has(neighbor)) dfsHelper(neighbor);
+                    }
+                };
+
+                dfsHelper(start);
+                return order;
+            }
+
+            // Breadth-First Search (iterative with queue)
+            bfs(start) {
+                if (!this.adjacencyList.has(start)) return [];
+                const visited = new Set([start]);
+                const queue = [start];
+                const order = [];
+
+                while (queue.length) {
+                    const v = queue.shift();
+                    order.push(v);
+                    for (const neighbor of this.adjacencyList.get(v) || []) {
+                        if (!visited.has(neighbor)) {
+                            visited.add(neighbor);
+                            queue.push(neighbor);
+                        }
+                    }
+                }
+                return order;
+            }
+
+            // Print adjacency list
+            print() {
+                for (const [v, neighbors] of this.adjacencyList) {
+                    console.log(`${v} → [${neighbors.join(', ')}]`);
+                }
+            }
+        }
+
+        // ─── Tests 
+
+        const g = new Graph();
+
+        // Undirected graph
+        g.addEdge('A', 'B');
+        g.addEdge('A', 'C');
+        g.addEdge('B', 'D');
+        g.addEdge('C', 'D');
+        g.addEdge('D', 'E');
+        g.addEdge('B', 'E');
+
+        console.log('=== Adjacency List ===');
+        g.print();
+        // A → [B, C]  B → [A, D, E]  C → [A, D]  D → [B, C, E]  E → [D, B]
+
+        console.log('\n=== DFS from A ===');
+        console.log(g.dfs('A').join(' → '));
+        // A → B → D → C → E
+
+        console.log('\n=== BFS from A ===');
+        console.log(g.bfs('A').join(' → '));
+        // A → B → C → D → E
+
+        console.log('\n=== hasEdge ===');
+        console.log('A-B:', g.hasEdge('A', 'B')); // true
+        console.log('A-D:', g.hasEdge('A', 'D')); // false
+
+        console.log('\n=== Remove edge B-D ===');
+        g.removeEdge('B', 'D');
+        g.print();
+
+        // Directed graph test
+        const dg = new Graph();
+        dg.addEdge('X', 'Y', true);
+        dg.addEdge('Y', 'Z', true);
+        dg.addEdge('X', 'Z', true);
+
+        console.log('\n=== Directed Graph ===');
+        dg.print();
+        console.log('DFS:', dg.dfs('X').join(' → ')); // X → Y → Z
+        console.log('BFS:', dg.bfs('X').join(' → ')); // X → Y → Z
+    </script>
+</body>
+
+</html>
